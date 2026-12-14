@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>양상추 생육단계 검수</title>
+<style>
+:root{font:16px/1.5 'Malgun Gothic',system-ui,sans-serif;color:#183b2c;background:#edf3ed}
+*{box-sizing:border-box}body{margin:0}main{max-width:950px;margin:auto;padding:24px}
+h1{margin:0;font-size:26px}p{margin:8px 0}
+article{margin:16px 0;background:white;border:1px solid #d3e0d5;border-radius:12px;padding:16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}
+img{width:100%;height:370px;object-fit:contain;background:#eff3ef;border-radius:8px}
+select,button{font:inherit;border:1px solid #a6bcad;border-radius:7px;padding:9px 12px;background:white;color:#173d2b}
+button{cursor:pointer}button:hover,button:focus-visible{background:#def0e2}button:disabled{opacity:.45;cursor:default}
+fieldset{border:0;padding:0;margin:0}label{display:block;font-weight:600;margin:10px 0 3px}select{width:100%}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.primary{background:#265d42;color:white}
+.primary:not(:disabled):hover{background:#1b4631}
+@media(max-width:700px){main{padding:14px}article{grid-template-columns:1fr}img{height:290px}}
+</style>
+</head>
+<body><main>
+<h1>양상추 생육단계 검수</h1>
+<p>보라색으로 표시된 개체의 중심부와 바깥잎을 확인해 주세요. 형태가 모호하면 최종 생육단계에서 ‘판정 유보’를 고를 수 있습니다.</p>
+<article>
+<section>
+<h2 id="case"></h2>
+<img id="photo" alt="보라색 상자 안의 검수 대상">
+<div class="actions"><button type="button" id="view-toggle">전체 사진 보기</button></div>
+</section>
+<form id="review">
+<p id="progress" aria-live="polite"></p>
+<fieldset>
+<label for="center">중심부 결구 상태</label>
+<select id="center" required><option value="">선택</option><option value="open">중심이 열려 있음</option><option value="forming">속잎이 안으로 굽고 결구가 막 생김</option><option value="developed">중심 결구 윤곽이 뚜렷하고 조밀함</option><option value="unclear">확인 어려움</option></select>
+<label for="spread">바깥잎 벌어짐</label>
+<select id="spread" required><option value="">선택</option><option value="wide">바깥쪽으로 넓게 벌어짐</option><option value="moderate">일부가 벌어짐</option><option value="inward">중심 쪽을 감싸거나 오므라짐</option><option value="unclear">확인 어려움</option></select>
+<label for="fullness">개체 전체 잎 풍성도</label>
+<select id="fullness" required><option value="">선택</option><option value="sparse">잎이 드문 편</option><option value="moderate">보통</option><option value="lush">잎이 풍성한 편</option><option value="unclear">확인 어려움</option></select>
+<label for="stage">최종 생육단계</label>
+<select id="stage" required><option value="">선택</option><option value="VG">VG 생장기</option><option value="HI">HI 결구개시기</option><option value="HE">HE 결구비대기</option><option value="UNSURE">판정 유보</option></select>
+</fieldset>
+<div class="actions"><button type="submit" class="primary" id="save">저장하고 다음 개체</button><button type="button" id="back">이전 개체</button><button type="button" id="export">검수 CSV 저장</button></div>
+<p id="status" aria-live="polite"></p>
+</form></article>
+<script>
+const DATA = {{PAYLOAD}};
+const get = id => document.getElementById(id);
+const fields = ['center','spread','fullness','stage'];
+const key = 'boundary-cues:' + DATA.batch;
+let answers = {};
+try {
+  const saved = JSON.parse(localStorage.getItem(key) || '{}');
+  for (const id of DATA.ids) {
+    if (saved[id] && fields.every(field =>
+      [...get(field).options].some(option => option.value && option.value === saved[id][field])
+    )) answers[id] = saved[id];
+  }
+} catch {}
+let index = Math.max(0, DATA.ids.findIndex(id => !answers[id]));
+let context = false;
+let dirty = false;
+function updateActions() {
+  const count = DATA.ids.filter(id => answers[id]).length;
+  get('progress').textContent = (index+1) + '/' + DATA.ids.length + ' · 저장 ' + count + '건';
+  get('back').disabled = index === 0 || dirty;
+  get('export').disabled = count !== DATA.ids.length || dirty;
+}
+function loadCase() {
+  const id = DATA.ids[index];
+  get('case').textContent = id + '번 개체';
+  get('save').textContent = index+1 === DATA.ids.length ? '이 개체 저장' : '저장하고 다음 개체';
+  for (const field of fields) get(field).value = answers[id]?.[field] ?? '';
+  updatePhoto();
+  updateActions();
+}
+function updatePhoto() {
+  get('photo').src = DATA.ids[index] + (context ? '-context.jpg' : '.jpg');
+  get('view-toggle').textContent = context ? '개체 확대 보기' : '전체 사진 보기';
+}
+get('view-toggle').onclick = () => { context = !context; updatePhoto(); };
+get('back').onclick = () => { index -= 1; context = false; loadCase(); };
+for (const field of fields) get(field).onchange = () => { dirty = true; updateActions(); };
+get('review').onsubmit = event => {
+  event.preventDefault();
+  answers[DATA.ids[index]] = Object.fromEntries(fields.map(field => [field,get(field).value]));
+  dirty = false;
+  try {
+    localStorage.setItem(key, JSON.stringify(answers));
+    get('status').textContent = '이 브라우저에 판정을 저장했습니다.';
+  } catch {
+    get('status').textContent = '현재 화면에 판정을 저장했습니다. 완료 후 CSV를 저장하세요.';
+  }
+  if (index+1 < DATA.ids.length) {
+    index += 1;
+    context = false;
+  }
+  loadCase();
+  if (DATA.ids.every(id => answers[id])) {
+    get('status').textContent = '모든 판정을 마쳤습니다. 검수 CSV를 저장해 주세요.';
+  }
+};
+get('export').onclick = () => {
+  const captions = ['batch','id',...fields].join(',');
+  const csv = '\ufeff' + captions + '\r\n' + DATA.ids.map(id =>
+    [DATA.batch,id,...fields.map(field => answers[id][field])].join(',')
+  ).join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'stage-boundary-review-' + DATA.batch + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  get('status').textContent = 'CSV를 내보냈습니다.';
+};
+loadCase();
+</script>
+</main></body>
+</html>

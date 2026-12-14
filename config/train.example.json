@@ -1,0 +1,21 @@
+{
+  "project_root": ".",
+  "training_task": "individual_growth_stage",
+  "datasets": [
+    {"season_id": "1st", "root": null, "coco": "data/processed/1st-v001/coco.json", "manifest": "data/processed/1st-v001/manifest.json"},
+    {"season_id": "2nd", "root": null, "coco": "data/processed/2nd-v001/coco.json", "manifest": "data/processed/2nd-v001/manifest.json"}
+  ],
+  "split_file": "reports/split-v001.json",
+  "split_review_file": "reports/split-review-v001.json",
+  "run_dir": "runs/stage-baseline-v001",
+  "seed": 42,
+  "epochs": 20,
+  "batch_size": 2,
+  "workers": 0,
+  "amp": false,
+  "learning_rate": 0.005,
+  "score_threshold": 0.5,
+  "iou_threshold": 0.5,
+  "pretrained_weights": null,
+  "model_kwargs": {}
+}

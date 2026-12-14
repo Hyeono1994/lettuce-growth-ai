@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "confirmed": false,
+  "basis": "DAT",
+  "day_origin": 1,
+  "capture_date_source": "filename",
+  "confirmation": {"source": null, "confirmed_on": null},
+  "seasons": {
+    "example-season": {
+      "confirmed": false,
+      "transplant_date": null,
+      "end_date": null,
+      "events": []
+    }
+  }
+}
