@@ -55,6 +55,8 @@ class Analyzer:
     def __init__(self, weights=None, device="cpu", allow_research=False, stage_weights=None, age_weights=None,
                  identity_status=None, age_evaluation=None, stage_backbone=None):
         self.model = None
+        self.backend = "torchvision_maskrcnn"
+        self.yolo_imgsz = 1024
         self.version = None
         self.device = device
         self.task = "individual_growth_stage"
@@ -74,21 +76,35 @@ class Analyzer:
 
         weights = Path(weights)
         card = json.loads(weights.with_suffix(".model-card.json").read_text(encoding="utf-8"))
-        binary = card.get("classes") == {"1": "lettuce"} and card.get("training_task") == "lettuce_instance_segmentation"
-        valid_classes = binary or card.get("classes") == {"1": "VG", "2": "HI", "3": "HE"}
+        arch = card.get("architecture")
+        is_yolo = arch == "ultralytics_yolo_seg"
+        if is_yolo:
+            binary = card.get("classes") == {"0": "lettuce"} and card.get("training_task") == "lettuce_instance_segmentation"
+            valid_classes = binary
+        else:
+            binary = card.get("classes") == {"1": "lettuce"} and card.get("training_task") == "lettuce_instance_segmentation"
+            valid_classes = binary or card.get("classes") == {"1": "VG", "2": "HI", "3": "HE"}
         research = allow_research and card.get("experiment_kind") == "pilot"
-        if (card.get("architecture") != "torchvision_maskrcnn_resnet50_fpn" or
+        if (arch not in {"torchvision_maskrcnn_resnet50_fpn", "ultralytics_yolo_seg"} or
                 not valid_classes or card.get("trained") is not True or
                 (card.get("delivery_license_reviewed") is not True and not research) or
                 not card.get("model_version") or card.get("weights_sha256") != digest(weights)):
             raise ValueError("model card, trained status, license review, or checksum is invalid")
         if not binary and card.get("individual_growth_stage_verified") is not True:
             raise ValueError("individual stage ground truth must be verified before showing VG/HI/HE predictions")
-        # Explicitly disable automatic pretrained/backbone downloads.
-        self.model = maskrcnn_resnet50_fpn(weights=None, weights_backbone=None, num_classes=2 if binary else 4)
-        state = torch.load(weights, map_location="cpu", weights_only=True)
-        self.model.load_state_dict(state, strict=True)
-        self.model.to(device).eval()
+        if is_yolo:
+            from ultralytics import YOLO
+
+            self.backend = "ultralytics_yolo_seg"
+            self.yolo_imgsz = int(card.get("imgsz", 1024))
+            self.model = YOLO(str(weights))
+        else:
+            # Explicitly disable automatic pretrained/backbone downloads.
+            self.backend = "torchvision_maskrcnn"
+            self.model = maskrcnn_resnet50_fpn(weights=None, weights_backbone=None, num_classes=2 if binary else 4)
+            state = torch.load(weights, map_location="cpu", weights_only=True)
+            self.model.load_state_dict(state, strict=True)
+            self.model.to(device).eval()
         self.version = card["model_version"]
         self.task = "lettuce_instance_segmentation" if binary else "individual_growth_stage"
         self.research = research
@@ -128,12 +144,55 @@ class Analyzer:
             report = json.loads(Path(age_evaluation).read_text(encoding='utf-8'))
             self.age_evaluation = age_evaluation_summary(report,self.age_predictor.version,self.age_predictor.card['weights_sha256'])
 
+    def _detect_yolo(self, image, threshold):
+        rgb = image.convert("RGB")
+        results = self.model.predict(
+            source=rgb, imgsz=self.yolo_imgsz, conf=threshold,
+            device=self.device, verbose=False, retina_masks=True,
+        )
+        if not results:
+            return [], []
+        res = results[0]
+        if res.masks is None or res.boxes is None or len(res.boxes) == 0:
+            return [], []
+        labels = res.boxes.cls.cpu().tolist()
+        scores = res.boxes.conf.cpu().tolist()
+        boxes = res.boxes.xyxy.cpu().tolist()
+        masks = res.masks.data.cpu().numpy()
+        instances, kept_masks = [], []
+        for label, score, box, mask in zip(labels, scores, boxes, masks):
+            if float(score) < threshold:
+                continue
+            if int(label) != 0:
+                raise ValueError("model returned an unexpected class")
+            binary = mask >= 0.5
+            if binary.shape != (rgb.height, rgb.width):
+                resized = Image.fromarray((binary.astype(np.uint8) * 255)).resize(
+                    (rgb.width, rgb.height), Image.Resampling.NEAREST
+                )
+                binary = np.asarray(resized) > 0
+            if not binary.any():
+                continue
+            kept_masks.append(binary)
+            instances.append({
+                "instance_id": len(instances) + 1, "stage": None,
+                "class_name": "lettuce", "display_class": "lettuce",
+                "stage_status": "unavailable_individual_labels_unverified",
+                "score": round(float(score), 6), "mask_area_px": int(binary.sum()),
+                **dict(zip(("x1", "y1", "x2", "y2"), map(float, box))),
+                "age_days": None, "age_basis": None,
+                "age_status": "model_not_registered", "model_version": self.version,
+            })
+        return instances, kept_masks
+
     def detect(self, image, threshold=0.5):
         """Return the same scored instances and binary masks used in the app."""
         if not 0 <= threshold <= 1:
             raise ValueError("threshold must be in [0, 1]")
         if self.model is None:
             return [], []
+        if self.backend == "ultralytics_yolo_seg":
+            return self._detect_yolo(image, threshold)
         import torch
 
         array = np.array(image.convert("RGB"), dtype=np.float32) / 255.0

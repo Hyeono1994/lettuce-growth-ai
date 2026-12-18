@@ -212,7 +212,6 @@ def prepare_dataset(
         }
 
     yaml_text = (
-        "path: .\n"
         "train: images/train\n"
         "val: images/val\n"
         "test: images/test\n"
