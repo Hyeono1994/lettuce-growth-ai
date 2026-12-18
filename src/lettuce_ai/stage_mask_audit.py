@@ -47,6 +47,33 @@ def summarize(rows, key):
     )
 
 
+def pipeline_console_summary(all_reviewed, human_unsure=0, human_fragment=0):
+    """Standardized full-pipeline console payload: always reports all_reviewed denominator and human abstentions."""
+    arms = {}
+    for key, stats in all_reviewed.items():
+        correct = int(stats['correct'])
+        wrong = int(stats['wrong'])
+        abstain = int(stats['abstain'])
+        unmatched = int(stats['unmatched'])
+        total = int(stats['total'])
+        if correct + wrong + abstain + unmatched != total:
+            raise ValueError('all_reviewed outcome counts do not sum to total denominator')
+        arms[key] = {
+            'correct': correct,
+            'wrong': wrong,
+            'abstain': abstain,
+            'unmatched': unmatched,
+            'total': total,
+            'accuracy': correct / total if total else None,
+        }
+    return {
+        'denominator_scope': 'all_reviewed_full_pipeline',
+        'all_reviewed': arms,
+        'human_unsure': int(human_unsure),
+        'human_fragment': int(human_fragment),
+    }
+
+
 def mask_ious(reference, detected):
     from pycocotools import mask as mask_api
     if not detected:
@@ -107,7 +134,9 @@ def run(config_path, out):
             or stage_plan['diagnostic_ids'] != protocol['diagnostic_validation_ids']
             or digest(historic/'final.pth') != stage_plan['source_stage_sha256']):
         raise ValueError('historical comparison identity changed')
-    _, diagnostic = development_rows(read_json(review), protocol, read_json(historic/'metrics.json'))
+    review_doc = read_json(review)
+    human_unsure = sum(row.get('observed_stage') == 'UNSURE' for row in review_doc['records'])
+    _, diagnostic = development_rows(review_doc, protocol, read_json(historic/'metrics.json'))
     n_photos = len({row['coco_image_id'] for row in diagnostic})
     if (len(diagnostic), n_photos) != (29, 13):
         raise ValueError('expected 29 reviewed crops in 13 source photos')
@@ -178,6 +207,7 @@ def run(config_path, out):
         raise ValueError('an original artifact changed during evaluation')
     result = {
         'photos': n_photos, 'reviewed': len(records), 'matched': len(paired),
+        'human_unsure': human_unsure,
         'total_detections': sum(row['detected'] for row in photo_stats),
         'without_reviewed_match': sum(row['without_reviewed_match'] for row in photo_stats),
         'all_reviewed': all_reviewed, 'matched_only': matched, 'paired_outcome_transitions': transitions,
@@ -188,7 +218,8 @@ def run(config_path, out):
         writer = csv.DictWriter(stream, fieldnames=list(records[0]))
         writer.writeheader()
         writer.writerows(records)
-    print(json.dumps({key: val for key, val in result.items() if key != 'photo_stats'}), flush=True)
+    print(json.dumps(pipeline_console_summary(result['all_reviewed'], human_unsure=human_unsure), ensure_ascii=False),
+          flush=True)
     return result
 
 

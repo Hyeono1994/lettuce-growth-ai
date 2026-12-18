@@ -1,3 +1,6 @@
+import contextlib
+import io
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,8 +20,18 @@ class TrayReviewScoreTests(unittest.TestCase):
             csv = root/'human.csv'
             csv.write_text('batch,id,human_stage\nexample,T0,VG\nexample,T1,HI\nexample,T2,HE\nexample,T3,FRAGMENT\n',
                            encoding='utf-8')
-            score(root, csv)
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                score(root, csv)
             result = read_json(root/'human-stage-score.json')
             self.assertEqual(result['stage_denominator'], 3)
             self.assertEqual(result['accuracy_including_misses_and_abstentions'], 1/3)
             self.assertEqual(result['counts'], {'correct': 1, 'unmatched': 1, 'abstain': 1, 'not_scoreable': 1})
+            self.assertEqual(result['human_unsure'], 0)
+            self.assertEqual(result['human_fragment'], 1)
+            console = json.loads(buf.getvalue().strip())
+            self.assertEqual(console['denominator_scope'], 'all_reviewed_full_pipeline')
+            self.assertEqual(console['human_unsure'], 0)
+            self.assertEqual(console['human_fragment'], 1)
+            self.assertEqual(console['all_reviewed']['tray_auto'],
+                             {'correct': 1, 'wrong': 0, 'abstain': 1, 'unmatched': 1, 'total': 3, 'accuracy': 1/3})

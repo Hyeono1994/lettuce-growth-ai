@@ -16,7 +16,7 @@ from .inference import Analyzer
 from .stage import CLASSES, masked_crop, metrics
 from .stage_development import development_rows
 from .stage_mask_audit import (BOX_KEYS, DETECTION_SCORE, MATCH_IOU, STAGE_SCORE,
-                               mask_ious, reviewed_photos, stage_outcome, summarize)
+                               mask_ious, pipeline_console_summary, reviewed_photos, stage_outcome, summarize)
 from .training_data import read_json
 
 VIEW_NAMES = ('annotation', 'auto_mask_only', 'auto_box_only', 'automatic')
@@ -129,7 +129,9 @@ def run(config_path, previous, out):
     parent_plan = read_json(parent/'plan.json')
     if digest(review) != parent_plan['review_manifest_sha256']:
         raise ValueError('human review manifest changed')
-    train, diagnostic = development_rows(read_json(review), protocol, read_json(historic/'metrics.json'))
+    review_doc = read_json(review)
+    human_unsure = sum(row.get('observed_stage') == 'UNSURE' for row in review_doc['records'])
+    train, diagnostic = development_rows(review_doc, protocol, read_json(historic/'metrics.json'))
     if (protocol['train_ids'], protocol['diagnostic_validation_ids']) != (
             parent_plan['train_ids'], parent_plan['diagnostic_ids']):
         raise ValueError('parent development roles changed')
@@ -194,6 +196,7 @@ def run(config_path, previous, out):
     matched_arms = all_arms + ['base_auto_mask_only', 'base_auto_box_only']
     result = {
         'fit': fit, 'reviewed': len(records), 'matched': len(matched),
+        'human_unsure': human_unsure,
         'all_reviewed': {key: summarize(records, key) for key in all_arms},
         'matched_only': {key: summarize(matched, key) for key in matched_arms},
         'matched_argmax': {key: metrics(
@@ -213,7 +216,7 @@ def run(config_path, previous, out):
     np.savez_compressed(out/'diagnostic-features.npz',
                         indices=np.array([r['review_id'] for r in matched]),
                         automatic=np.array([r['features']['automatic'] for r in matched]))
-    print(json.dumps({key: (v['correct'], v['wrong'], v['abstain']) for key, v in result['matched_only'].items()}),
+    print(json.dumps(pipeline_console_summary(result['all_reviewed'], human_unsure=human_unsure), ensure_ascii=False),
           flush=True)
 
 

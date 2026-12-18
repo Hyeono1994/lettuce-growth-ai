@@ -16,7 +16,7 @@ from .dino_stage import DinoStagePredictor
 from .evaluation import greedy_mask_matches
 from .inference import Analyzer
 from .stage import CLASSES
-from .stage_mask_audit import BOX_KEYS, DETECTION_SCORE, MATCH_IOU, mask_ious, stage_outcome
+from .stage_mask_audit import BOX_KEYS, DETECTION_SCORE, MATCH_IOU, mask_ious, pipeline_console_summary, stage_outcome
 from .training_data import decode_rle, read_json
 
 POLYGON = ((.015, .30), (.90, .21), (.90, .46), (.015, .53))
@@ -229,13 +229,21 @@ def score(run_dir, csv_path):
         outcome = stage_outcome(human, row['prediction']) if human in CLASSES else 'not_scoreable'
         records.append({**row, 'human': human, 'outcome': outcome})
     denominator = sum(row['human'] in CLASSES for row in records)
+    human_unsure = sum(row['human'] == 'UNSURE' for row in records)
+    human_fragment = sum(row['human'] == 'FRAGMENT' for row in records)
     counts = Counter(row['outcome'] for row in records)
+    summary = pipeline_console_summary(
+        {'tray_auto': {'correct': counts['correct'], 'wrong': counts['wrong'],
+                       'abstain': counts['abstain'], 'unmatched': counts['unmatched'], 'total': denominator}},
+        human_unsure=human_unsure, human_fragment=human_fragment,
+    )
     write_json(target, {'cases': records, 'stage_denominator': denominator, 'counts': dict(counts),
+                        'human_unsure': human_unsure, 'human_fragment': human_fragment,
                         'accuracy_including_misses_and_abstentions': counts['correct']/denominator if denominator else None,
                         'per_stage': {stage: dict(Counter(r['outcome'] for r in records if r['human']==stage))
                                       for stage in CLASSES},
                         'review_csv_sha256': digest(Path(csv_path)), 'used_for_training': False})
-    print(dict(counts), flush=True)
+    print(json.dumps(summary, ensure_ascii=False), flush=True)
 
 
 def main():

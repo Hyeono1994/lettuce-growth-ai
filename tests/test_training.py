@@ -135,11 +135,25 @@ class BundleTests(unittest.TestCase):
 
     def test_temporal_label_provenance_is_not_individual_stage_ground_truth(self):
         config = json.loads(self.config.read_text(encoding="utf-8"))
+        # Fail-Closed: missing provenance files block both seasons by default.
+        self.assertEqual(unverified_stage_label_sources(config), ["1st", "2nd"])
+        write_json(self.root / "2nd/stage-label-provenance.json", {"individual_growth_stage_verified": True})
         path = self.root / "1st/stage-label-provenance.json"
         write_json(path, {"stage_label_source": "capture_date_folder", "individual_growth_stage_verified": False})
         self.assertEqual(unverified_stage_label_sources(config), ["1st"])
         write_json(path, {"individual_growth_stage_verified": True})
         self.assertEqual(unverified_stage_label_sources(config), [])
+
+    def test_missing_stage_label_provenance_blocks_three_stage_training_and_evaluation(self):
+        config = json.loads(self.config.read_text(encoding="utf-8"))
+        # Neither 1st nor 2nd has stage-label-provenance.json -> Fail-Closed.
+        self.assertEqual(unverified_stage_label_sources(config), ["1st", "2nd"])
+        # Even if only 1st is verified, missing 2nd sidecar still blocks.
+        write_json(self.root / "1st/stage-label-provenance.json", {"individual_growth_stage_verified": True})
+        self.assertEqual(unverified_stage_label_sources(config), ["2nd"])
+        # Non-boolean truthy value must not pass verification.
+        write_json(self.root / "2nd/stage-label-provenance.json", {"individual_growth_stage_verified": "true"})
+        self.assertEqual(unverified_stage_label_sources(config), ["2nd"])
 
     @unittest.skipUnless(importlib.util.find_spec("torch"), "optional torch not installed")
     def test_dataset_targets_from_cvat_masks(self):

@@ -10,7 +10,7 @@ from PIL import Image
 from lettuce_ai.data import digest
 from lettuce_ai.dino_stage import REVISION, center_crop, fit_linear, probabilities, verify_artifact
 from lettuce_ai.stage_development import development_rows, evaluate
-from lettuce_ai.stage_mask_audit import stage_outcome, summarize
+from lettuce_ai.stage_mask_audit import pipeline_console_summary, stage_outcome, summarize
 from lettuce_ai.stage_mask_adaptation import paired_training_arrays
 
 
@@ -33,6 +33,24 @@ class DinoStageTests(unittest.TestCase):
         self.assertEqual([result[k] for k in ('unmatched', 'abstain', 'wrong', 'correct')], [1, 1, 1, 1])
         self.assertEqual(result['emitted'], 2)
         self.assertEqual(result['argmax_correct'], 2)
+
+    def test_pipeline_console_summary_always_reports_full_denominator_and_human_unsure(self):
+        rows = [
+            {'truth': 'VG', 'paired_automatic_outcome': 'correct', 'paired_automatic_candidate': 'VG'},
+            {'truth': 'HI', 'paired_automatic_outcome': 'wrong', 'paired_automatic_candidate': 'HE'},
+            {'truth': 'HE', 'paired_automatic_outcome': 'abstain', 'paired_automatic_candidate': 'HE'},
+            {'truth': 'VG', 'paired_automatic_outcome': 'unmatched', 'paired_automatic_candidate': None},
+        ]
+        all_reviewed = {'paired_automatic': summarize(rows, 'paired_automatic')}
+        payload = pipeline_console_summary(all_reviewed, human_unsure=15, human_fragment=2)
+        self.assertEqual(payload['denominator_scope'], 'all_reviewed_full_pipeline')
+        self.assertEqual(payload['human_unsure'], 15)
+        self.assertEqual(payload['human_fragment'], 2)
+        arm = payload['all_reviewed']['paired_automatic']
+        self.assertEqual((arm['correct'], arm['wrong'], arm['abstain'], arm['unmatched'], arm['total']), (1, 1, 1, 1, 4))
+        self.assertAlmostEqual(arm['accuracy'], 0.25)
+        with self.assertRaises(ValueError):
+            pipeline_console_summary({'bad': {'correct': 1, 'wrong': 0, 'abstain': 0, 'unmatched': 0, 'total': 2}})
 
     def test_vendor_integrity_rejects_code_weights_and_inventory_changes(self):
         with tempfile.TemporaryDirectory() as temp:

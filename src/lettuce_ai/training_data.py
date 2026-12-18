@@ -29,7 +29,7 @@ def check_identity_notice(dataset_dir):
 
 
 def unverified_stage_label_sources(config):
-    """Known date/folder labels must not become biological per-plant ground truth."""
+    """Known date/folder labels must not become biological per-plant ground truth (Fail-Closed)."""
     problems = []
     base = Path(config.get("project_root", ".")).resolve()
     for spec in config["datasets"]:
@@ -37,10 +37,12 @@ def unverified_stage_label_sources(config):
         if not coco.is_absolute():
             coco = base / coco
         provenance = coco.parent / "stage-label-provenance.json"
-        if provenance.exists():
-            info = read_json(provenance)
-            if info.get("individual_growth_stage_verified") is not True:
-                problems.append(spec["season_id"])
+        if not provenance.exists():
+            problems.append(spec["season_id"])
+            continue
+        info = read_json(provenance)
+        if info.get("individual_growth_stage_verified") is not True:
+            problems.append(spec["season_id"])
     return problems
 
 
