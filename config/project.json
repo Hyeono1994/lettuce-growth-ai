@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0",
+  "classes": {"1": "VG", "2": "HI", "3": "HE"},
+  "age": {"basis": null, "day_zero": null, "season_dates": {}, "confirmed": false},
+  "model": {"baseline": "torchvision_maskrcnn_resnet50_fpn", "pretrained_weights": null},
+  "split": {"train_season": "1st", "external_test_season": "2nd", "group_identity_confirmed": false, "validation_groups": [], "validation_dates": [], "gap_days": 2}
+}

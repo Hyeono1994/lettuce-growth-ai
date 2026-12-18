@@ -1,0 +1,620 @@
+{
+  "export_date": "2026-12-14",
+  "source_commit": "6a373c92abb23496ab32c1a01a76654f9f3cffb8",
+  "source_path_count": 119,
+  "files": [
+    {
+      "path": ".env.example",
+      "size_bytes": 264,
+      "sha256": "1da86c6fc6491193529b32c1461f89a21c09641f63c6dc277ed5c1eb8a746578"
+    },
+    {
+      "path": ".gitattributes",
+      "size_bytes": 108,
+      "sha256": "cd7de98b1b017a4cf4f58e27c49bde1f547652dd8a987add1afac659875c1b46"
+    },
+    {
+      "path": ".gitignore",
+      "size_bytes": 656,
+      "sha256": "ada3a11001d910940ad42794d70d899ad9e291d4da68cdef32a4b900b4796063"
+    },
+    {
+      "path": "AGENTS.md",
+      "size_bytes": 5783,
+      "sha256": "8f4ae04be5f4176a141b4b00d65a11609af04d4882335e5cb7c06361d6ff412f"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "size_bytes": 13097,
+      "sha256": "a91e16ace70b93cc72606dd7f5b2d20d55ef4d4abe5b9a0a227ebf0061b781d1"
+    },
+    {
+      "path": "LETTUCE_AI_PROJECT_REVIEW.md",
+      "size_bytes": 13207,
+      "sha256": "1bb37450f18e72b21e44dfd264edf3c5f259e8b8605b79e4239878e6839a6037"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 11787,
+      "sha256": "4327aab50535e9f21ad03489685a85d876c22932f298941d3b993dc63a913c04"
+    },
+    {
+      "path": "config/age.example.json",
+      "size_bytes": 334,
+      "sha256": "6aa6b594c40db911980af94f83d2a906dfd694da83de098e2998b702af26a983"
+    },
+    {
+      "path": "config/project.json",
+      "size_bytes": 418,
+      "sha256": "b4dd08565e5c98cf374593ac9109e4f3652491e98360d7a5d6bf6ff5cfad473b"
+    },
+    {
+      "path": "config/train.example.json",
+      "size_bytes": 718,
+      "sha256": "f18fa39dd674668684062caabb1e7fbb6111147b3ab3c21f18ae15bb1e695639"
+    },
+    {
+      "path": "docs/AGE_ABLATION.md",
+      "size_bytes": 7428,
+      "sha256": "0c66f666792b2bdc86244520d5a652855c15f4a0528b042e44cc85a7633043a2"
+    },
+    {
+      "path": "docs/AGE_LABELS.md",
+      "size_bytes": 3873,
+      "sha256": "48b82d21707bff10df8441e271a217b1d9cc15c3a634380e46a55856ed95fdbd"
+    },
+    {
+      "path": "docs/AGE_REGRESSION.md",
+      "size_bytes": 6534,
+      "sha256": "4f8b3fa712e2732d8cd539969a5f67cbcd7b16e69a613eb1ed76543c766e668c"
+    },
+    {
+      "path": "docs/AGE_TEST.md",
+      "size_bytes": 5784,
+      "sha256": "9d34b30cd42da788c3c785574412878010e36b3660a9a3ffed7fd364d2dc38c7"
+    },
+    {
+      "path": "docs/AI_STAGE_REVIEW.md",
+      "size_bytes": 6260,
+      "sha256": "7feda1bb385c570427f969be4f88d74da282051f2058832f15d33f4f7ce6321f"
+    },
+    {
+      "path": "docs/BINARY_SEGMENTATION.md",
+      "size_bytes": 3586,
+      "sha256": "039212831bbfbc052a9d5f5895fa5394108a639d36b76aee92704547d041b93d"
+    },
+    {
+      "path": "docs/CROP_STAGE_PILOT.md",
+      "size_bytes": 5135,
+      "sha256": "09383173d6aa66178b68faf3729b2db4cd13f660d78c36fdd0ce53e2d79332f9"
+    },
+    {
+      "path": "docs/CVAT_CHECKLIST.md",
+      "size_bytes": 2822,
+      "sha256": "d46c5c8b91ea18f282be34356059ee3711076011beae1d43782b82d5ee72cfe9"
+    },
+    {
+      "path": "docs/DATA_SCHEMA.md",
+      "size_bytes": 5918,
+      "sha256": "71b137a985fc155f2abfc6d84b9068aaa7fa6705ffce73005a9f92a8d43e02c5"
+    },
+    {
+      "path": "docs/DELIVERY.md",
+      "size_bytes": 2716,
+      "sha256": "6ef91eb4ebd4fe6dd7a153c7090fccf9a718e494998cac9bbfa872f31478c32e"
+    },
+    {
+      "path": "docs/DINO_STAGE.md",
+      "size_bytes": 7992,
+      "sha256": "8c811d3db1cf496f522fd1e97f2153dd236f675649be9bd9e40002bb6309bbad"
+    },
+    {
+      "path": "docs/ERROR_AUDIT.md",
+      "size_bytes": 7342,
+      "sha256": "729c4ad832d1b69e579f549a45aec5573d701c07b0346ee1b13b7e03a5961858"
+    },
+    {
+      "path": "docs/FRONT_STAGE_ADAPTATION.md",
+      "size_bytes": 14810,
+      "sha256": "c42779a5b5b8e4c9cb3ca1bed007002c1dc1838ebc3be8320afc50047b1f2364"
+    },
+    {
+      "path": "docs/LICENSE_REVIEW.md",
+      "size_bytes": 3109,
+      "sha256": "2a36fd0196484730122c24a92c1e12c5891c85c4c9696465c3a49d7f6434c1ed"
+    },
+    {
+      "path": "docs/LOCAL_TRAINING.md",
+      "size_bytes": 7423,
+      "sha256": "4afeccba16afbf7284f2d9d734dc4b68605883cf9f108f20acfaedbb0af41307"
+    },
+    {
+      "path": "docs/MORPHOLOGY_FEATURE_PLAN.md",
+      "size_bytes": 6479,
+      "sha256": "c255032e844956a61a676bbd8c91a818a75370b4957836d11a9ce05b41d12798"
+    },
+    {
+      "path": "docs/PHOTO_CONSENSUS.md",
+      "size_bytes": 6667,
+      "sha256": "ceb075e94d4e50210591f7432d418f10b345e9a68bb9f2e29c01941d12fbbe1e"
+    },
+    {
+      "path": "docs/PHOTO_FINETUNE.md",
+      "size_bytes": 8773,
+      "sha256": "39e98846aca41063df8adf42f920ab727b4b94c5f4ce3c93353c79d10b076aa4"
+    },
+    {
+      "path": "docs/PLAN.md",
+      "size_bytes": 6113,
+      "sha256": "9200c3705d1e14d63a751505c30d359bf8304ed13e1e27cfb2840bb6481ff7d9"
+    },
+    {
+      "path": "docs/ROI_LATE_AUDIT.md",
+      "size_bytes": 3902,
+      "sha256": "a3b883d85a10dbc092d48f4c0f41c1cc662bd13c2d4894c10ae5d70b2c44776d"
+    },
+    {
+      "path": "docs/SPLIT_AUDIT.md",
+      "size_bytes": 6352,
+      "sha256": "188b82a6639232a043dcaa03d9c2b66d0336a2e7d6a7e329a20ab730b08143fd"
+    },
+    {
+      "path": "docs/STAGE_AUTO_MASK.md",
+      "size_bytes": 3908,
+      "sha256": "a696f91aa343901f3e65015ad58a4fe18d793fc1def3fdd65a13ace40e9157aa"
+    },
+    {
+      "path": "docs/STAGE_IMPROVEMENT_PLAN.md",
+      "size_bytes": 5919,
+      "sha256": "c94662c8c39546dff66a00ae5485ffadd0e55c2647e87760a4e99e547ccbc48f"
+    },
+    {
+      "path": "docs/STAGE_LABEL_PROVENANCE.md",
+      "size_bytes": 4012,
+      "sha256": "702e20b354e73079bb3141b20d818ce89dc561c51844f9f95b7e442f1cf2ad1d"
+    },
+    {
+      "path": "docs/STAGE_MASK_ADAPTATION.md",
+      "size_bytes": 7263,
+      "sha256": "e9ecf032aaea8f63091bd3b0b1cdaf0baa26d44d8501e7bc31b162283a66dc89"
+    },
+    {
+      "path": "docs/STATUS.md",
+      "size_bytes": 33051,
+      "sha256": "ab8456b0a2d5d3143694bab3b93a62850d9051bf931dd172e31f0cc11d639964"
+    },
+    {
+      "path": "docs/YOLO_PILOT.md",
+      "size_bytes": 3939,
+      "sha256": "5fbf06ca5d96382e5464dba24120c31ba0b26c58f56243118eeb7b081637af4a"
+    },
+    {
+      "path": "pyproject.toml",
+      "size_bytes": 743,
+      "sha256": "1529a89e0cae0fc32c909961737e6f9563542e3878c926e3672dd87c6b2f139b"
+    },
+    {
+      "path": "schemas/age-labels.schema.json",
+      "size_bytes": 1745,
+      "sha256": "54e6a4885c0fbfff0ac6057b659e458b04281b7014324d02bbf9ecf0c7fe9890"
+    },
+    {
+      "path": "schemas/manifest.schema.json",
+      "size_bytes": 1860,
+      "sha256": "e488a4ab8d66e686e348fff4c40b462984a20dd3747408367f11d35f1319578b"
+    },
+    {
+      "path": "scripts/check-dino-stage.py",
+      "size_bytes": 3599,
+      "sha256": "393d647294ecbb4c0ffb7ca99cd204f0347c92caee030810d3b4afc197001d93"
+    },
+    {
+      "path": "scripts/check_publish.py",
+      "size_bytes": 2470,
+      "sha256": "562c896a8ced0a4c64b37546d146d51263fb5589e0ea0c760271f34012a70760"
+    },
+    {
+      "path": "scripts/front-morphology-review.py",
+      "size_bytes": 11227,
+      "sha256": "a6b119c80f51702f36a12d3eef1730a0fab797d7b6218794dff2c149b26b35e6"
+    },
+    {
+      "path": "scripts/head-geometry-review.py",
+      "size_bytes": 9424,
+      "sha256": "9bf767bee35390dde633750952b422955e6d61a822c94496d4abf3f7434041e4"
+    },
+    {
+      "path": "scripts/prepare-boundary-cue-review.py",
+      "size_bytes": 3889,
+      "sha256": "bd83614d36e8ad49f7c6a72ff5d3ba7031c0cf9eb3d21cd17714b98340db52ff"
+    },
+    {
+      "path": "scripts/prepare-dino-backbone.py",
+      "size_bytes": 3298,
+      "sha256": "d29488bf6361199b61aaa4d4781dc37738218382d7b0ac4f709e27a8af5fd4ce"
+    },
+    {
+      "path": "scripts/probe-photo-finetune.py",
+      "size_bytes": 6665,
+      "sha256": "ceb4e30292fd9fbad1eb623bb3163bd2164f8f46fb3b4a769c3cd1cce7d28143"
+    },
+    {
+      "path": "scripts/report-age-ablation.py",
+      "size_bytes": 12202,
+      "sha256": "ef1955adb8f6a430873d61d6dd1668fefe6ba9bd83a488bbeb98f8d881725e5d"
+    },
+    {
+      "path": "scripts/report-age-test.py",
+      "size_bytes": 10180,
+      "sha256": "9ea10d38ac28ad6ce03e12b40f7d476414654c8ff6a8654a086ed41962853db7"
+    },
+    {
+      "path": "scripts/report-error-audit.py",
+      "size_bytes": 8528,
+      "sha256": "09d8fab18f2774aa4477c77f1ecca46dc5cebc8aa4902e6004a68d0485109dd6"
+    },
+    {
+      "path": "scripts/report-photo-consensus.py",
+      "size_bytes": 10193,
+      "sha256": "7ec8db0afd15c8e90307ab32cdbd8d4f092b6872b24854fd95ecec13675a58be"
+    },
+    {
+      "path": "scripts/report-photo-finetune.py",
+      "size_bytes": 12808,
+      "sha256": "9cca8718f7a5ec5c484a10d372f71260a9d62ca60680ace8b0a08fb179572712"
+    },
+    {
+      "path": "scripts/report-stage-development.py",
+      "size_bytes": 6416,
+      "sha256": "fa9305990567befcbdd1f92ac0aef2ef8b50a344d91a411e5c9b859d4192e5fc"
+    },
+    {
+      "path": "scripts/run-center-stage-probe.py",
+      "size_bytes": 7372,
+      "sha256": "cf400dccd8c3a942b4bf59c21edbc11f439534231b4c433420b1b4d567012d3a"
+    },
+    {
+      "path": "scripts/run-front-stage-adaptation.py",
+      "size_bytes": 12428,
+      "sha256": "de98648ab1766a199e2b1517df57486c29c7198c21048094259fe9782c4a9bee"
+    },
+    {
+      "path": "scripts/run-head-context-probe.py",
+      "size_bytes": 11241,
+      "sha256": "a479ccf03ece2e29ab8b1883a9ec46595d2b7b555436eb75983ee521afa2e21c"
+    },
+    {
+      "path": "scripts/run-stage-morphology.py",
+      "size_bytes": 14289,
+      "sha256": "48c0f95a239a8d11dc11b8b58be08cdba856101e4a67c9ac41506786cd9dd9f9"
+    },
+    {
+      "path": "scripts/start-demo.ps1",
+      "size_bytes": 373,
+      "sha256": "86c4979fa7806702e6b72347b15f113ee91d8e0de7ddbf5bdddbf06d6f7d1cf6"
+    },
+    {
+      "path": "scripts/start-quality-review.ps1",
+      "size_bytes": 570,
+      "sha256": "00b7bf57c0f4d2ca551b64925d6a2deed861dc4fa2b2aa4b5d29bdec38b6b133"
+    },
+    {
+      "path": "scripts/start-research-demo.ps1",
+      "size_bytes": 1820,
+      "sha256": "7a3cf8b9d73fd5c47429d2afaa30a5b4c2c8608b6684f77181ddd6220fa394c4"
+    },
+    {
+      "path": "scripts/train-local.ps1",
+      "size_bytes": 600,
+      "sha256": "b1a7e0ff91fa205d1affd868e9159ab93a26863d3a723b50a7363d1af1e21784"
+    },
+    {
+      "path": "src/lettuce_ai/__init__.py",
+      "size_bytes": 98,
+      "sha256": "72f516f985c7ea9bff84be9735745e557f2b52c9c2712d95a5e416e83aa3c60d"
+    },
+    {
+      "path": "src/lettuce_ai/age.py",
+      "size_bytes": 9176,
+      "sha256": "c437be51c1637f6c509f45b6413bc3a494442d7edd71f220b9960f9a0789f72b"
+    },
+    {
+      "path": "src/lettuce_ai/age_ablation.py",
+      "size_bytes": 18340,
+      "sha256": "a45d99bf332ed307632b095c7b6a3c5d0edbc6654eecbffd501dd3c37cd84622"
+    },
+    {
+      "path": "src/lettuce_ai/age_model.py",
+      "size_bytes": 25827,
+      "sha256": "9d1ba4d2816dc122fbb7f9e63dd4202421693e6129fc5e389bd9d8f7c27f7adc"
+    },
+    {
+      "path": "src/lettuce_ai/age_test.py",
+      "size_bytes": 15263,
+      "sha256": "2f3507c221d9635285f5fb505d0f7adc79620858450e7563e19e5d9c6b1bcdab"
+    },
+    {
+      "path": "src/lettuce_ai/data.py",
+      "size_bytes": 17368,
+      "sha256": "a368eab38318c448a92698bb8dc3b624549746ba5cca5f6bc1e9604f34a72eb0"
+    },
+    {
+      "path": "src/lettuce_ai/dino_stage.py",
+      "size_bytes": 9380,
+      "sha256": "9d60cee687e6a6327dae8b459683603ff3fd24e9df27db5f1c8c6a508d675831"
+    },
+    {
+      "path": "src/lettuce_ai/error_audit.py",
+      "size_bytes": 21934,
+      "sha256": "157d52668a5c90590a946ce38df0eda11c311ca7cf57f4d2b6fb0baf76bd7053"
+    },
+    {
+      "path": "src/lettuce_ai/evaluation.py",
+      "size_bytes": 8068,
+      "sha256": "87e8c567855bf78ebfbb241be8cf0c233778c92ac495801508962c34419e5dda"
+    },
+    {
+      "path": "src/lettuce_ai/gpu_check.py",
+      "size_bytes": 4108,
+      "sha256": "236ac208911f0d3e11d474f00b39a80aa06cc98e139bc5753ff088509ba2ed04"
+    },
+    {
+      "path": "src/lettuce_ai/inference.py",
+      "size_bytes": 13047,
+      "sha256": "630ef0a3371d544a03920e0ac44f006c47db5314e777b1f58dc773b383cfe0d1"
+    },
+    {
+      "path": "src/lettuce_ai/model_transfer.py",
+      "size_bytes": 1221,
+      "sha256": "ddfb7b91f125fadaefe75fb2ed2916361f616746bf774c63e4d1d5866d9e0677"
+    },
+    {
+      "path": "src/lettuce_ai/photo_age.py",
+      "size_bytes": 12128,
+      "sha256": "1a46604b43bffd7ab9e427181294072182d9f4f277ed3e944435a674c3b56cc7"
+    },
+    {
+      "path": "src/lettuce_ai/photo_consensus.py",
+      "size_bytes": 10472,
+      "sha256": "2a072a7f64ccace3af2ec11165a3390ec749141be6ee45fdb41ca1aa1d45db77"
+    },
+    {
+      "path": "src/lettuce_ai/photo_finetune.py",
+      "size_bytes": 26654,
+      "sha256": "d19c12d0eaf45a4a763497bf4bdd3b947194f7b88c5f883ec93c992006315093"
+    },
+    {
+      "path": "src/lettuce_ai/quality_import.py",
+      "size_bytes": 8491,
+      "sha256": "850f49a3de2759fd4f739e706f1d52ccee99f8c544f29547a3dad2a4b7504a23"
+    },
+    {
+      "path": "src/lettuce_ai/review.py",
+      "size_bytes": 12626,
+      "sha256": "65962fcc961106611ec9bf17dbbc3d5f32b4bff912af77dc3c92cca8d24e7b16"
+    },
+    {
+      "path": "src/lettuce_ai/review_batch.py",
+      "size_bytes": 9334,
+      "sha256": "aca1d413c581a5449eca5261fe434313a28270844a38e3b17138aba2e52cfbd8"
+    },
+    {
+      "path": "src/lettuce_ai/roi_late_audit.py",
+      "size_bytes": 12307,
+      "sha256": "93914bd800c19d2eaef95cb1a52becfda3ae898bf1e4c0e8b9ef112c84cfa835"
+    },
+    {
+      "path": "src/lettuce_ai/split_audit.py",
+      "size_bytes": 18975,
+      "sha256": "6c5d97a0f176efe01640f958480f2ad4283ce151979714f970d0778498eb4cff"
+    },
+    {
+      "path": "src/lettuce_ai/stage.py",
+      "size_bytes": 13785,
+      "sha256": "7a469c926cdb40be71c58e9ecfcdaaadd64aa707b1bfadebd6b7547796539609"
+    },
+    {
+      "path": "src/lettuce_ai/stage_development.py",
+      "size_bytes": 19062,
+      "sha256": "524708e06e603b27a7519ac88fb26beab1e8fc5c3df25657a262fc9561029010"
+    },
+    {
+      "path": "src/lettuce_ai/stage_mask_adaptation.py",
+      "size_bytes": 12411,
+      "sha256": "74e8406bbc61200920a068d93712c357bc02bf86fe01d7151faa6e05f99682ca"
+    },
+    {
+      "path": "src/lettuce_ai/stage_mask_audit.py",
+      "size_bytes": 10030,
+      "sha256": "c5e8ee406491a1610643a72e7c917c7eaa8ef6775cc780aac433ae3343755e15"
+    },
+    {
+      "path": "src/lettuce_ai/static/boundary_cue_review.html",
+      "size_bytes": 6574,
+      "sha256": "93f62786d67976edb85dccab454d4b54ed0f46a2b532252f584de68b0b13e1ae"
+    },
+    {
+      "path": "src/lettuce_ai/static/head_geometry_review.html",
+      "size_bytes": 9319,
+      "sha256": "24ae40eee844faae414ba0156a0a7bb73d022de91bd7e9b8859d0a7adfa0813a"
+    },
+    {
+      "path": "src/lettuce_ai/static/index.html",
+      "size_bytes": 10961,
+      "sha256": "b6c1fe157168c50f2b857845e73de1d72d19ec6acf980b68d7a44817829a150f"
+    },
+    {
+      "path": "src/lettuce_ai/static/quality_review.html",
+      "size_bytes": 9008,
+      "sha256": "d13734fd9c639db3e0525d4f22a49eef84c99ca409ac9c723e0b7e04fce98887"
+    },
+    {
+      "path": "src/lettuce_ai/static/stage_review.html",
+      "size_bytes": 9033,
+      "sha256": "cff05443456c984e14d0da15d14acc1b06f7315d8f2f661da7181fe03790edd7"
+    },
+    {
+      "path": "src/lettuce_ai/static/tray_stage_review.html",
+      "size_bytes": 5623,
+      "sha256": "e4172ff1d1f6235ba3ed5842dff8b5366a89d4cbec7fb1d9f0023c79135c748c"
+    },
+    {
+      "path": "src/lettuce_ai/train.py",
+      "size_bytes": 12171,
+      "sha256": "6006e8e37be4fad12c54654841fa2f5672c0acf16eeb433a9ff6dd28a7571726"
+    },
+    {
+      "path": "src/lettuce_ai/training_data.py",
+      "size_bytes": 10635,
+      "sha256": "2468222485b234b99aa40b7b26fd6747b35ae3780837ad3b3867b4a0d02ab865"
+    },
+    {
+      "path": "src/lettuce_ai/tray_stage_review.py",
+      "size_bytes": 12431,
+      "sha256": "fdb84f3c87cb899e16a8ff694c8447a054ba7377d845d62c5b2df477f42ed092"
+    },
+    {
+      "path": "src/lettuce_ai/web.py",
+      "size_bytes": 6167,
+      "sha256": "0b6af246ee99e5295944f3d4180a9979d7bfe4041497241d0724ab1c59d9b192"
+    },
+    {
+      "path": "src/lettuce_ai/yolo_audit.py",
+      "size_bytes": 12588,
+      "sha256": "453782afe7d1610cbbae88d79f3008c25871ec19b0f67711d95fa09453621e1c"
+    },
+    {
+      "path": "src/lettuce_ai/yolo_prepare.py",
+      "size_bytes": 6920,
+      "sha256": "05299acb9e53d32f890bf25dc66411a85f512e6a5c5dee3126ddae889bf74be2"
+    },
+    {
+      "path": "tests/quality_client.test.mjs",
+      "size_bytes": 2457,
+      "sha256": "2268c2fac00a2e07c88d58dc96f9378f6cfba99722d1c572c394ccd545998482"
+    },
+    {
+      "path": "tests/review_client.test.mjs",
+      "size_bytes": 2373,
+      "sha256": "b1fabcd210e7762a303176d77058ef03249f4093cc2c19cf65f19b1dce2331b9"
+    },
+    {
+      "path": "tests/test_age.py",
+      "size_bytes": 4344,
+      "sha256": "2860a341eb7450076d0b3d57e1d270c15524e15fd32ab1692da3086ffd96cad3"
+    },
+    {
+      "path": "tests/test_age_ablation.py",
+      "size_bytes": 4590,
+      "sha256": "a9147e1140a947ab5011bc5bffc12b3cd5c14b7180730b9c245c94abddf7d50e"
+    },
+    {
+      "path": "tests/test_age_model.py",
+      "size_bytes": 7545,
+      "sha256": "fe618b00bb9a8afe0eee642b204325562038111d4f2bfa8cbba402da05431470"
+    },
+    {
+      "path": "tests/test_age_test.py",
+      "size_bytes": 5190,
+      "sha256": "abcc0c62476d95598ae88fa518af6fb265c07140b9c3a7d97a5e520e128f6413"
+    },
+    {
+      "path": "tests/test_data.py",
+      "size_bytes": 7804,
+      "sha256": "65316a52aca30c12638c8ef1e78d76573a4029f7aa62f6a7a0baf1c99cf74dc6"
+    },
+    {
+      "path": "tests/test_dino_stage.py",
+      "size_bytes": 7772,
+      "sha256": "3d4267258dfe71e3d7e6820b752924361ae4d57e0a2425ac527ee13cc032880a"
+    },
+    {
+      "path": "tests/test_error_audit.py",
+      "size_bytes": 4834,
+      "sha256": "882effccd1d660114e90769eab383f48e0f5958dae2726d370ee0c402bef356d"
+    },
+    {
+      "path": "tests/test_inference.py",
+      "size_bytes": 7971,
+      "sha256": "2dbab96bd016a119258c78d1fc9544d3166db6fcbc6066a3412c5f498c2e1054"
+    },
+    {
+      "path": "tests/test_photo_age.py",
+      "size_bytes": 3093,
+      "sha256": "c7079b30d5fe90ad1c42deee2c9dbc36eb22a1eac86e23f8f53a36ef0a6a720e"
+    },
+    {
+      "path": "tests/test_photo_consensus.py",
+      "size_bytes": 4347,
+      "sha256": "298bd8ceb375a9c26fd5ee01afe8b1ed80676aa3b4178e00c991c032a6ac2673"
+    },
+    {
+      "path": "tests/test_photo_finetune.py",
+      "size_bytes": 4761,
+      "sha256": "0adb801ede657de276f72dbaeae40eb842569c86501e3f68995396be0f1bd52e"
+    },
+    {
+      "path": "tests/test_quality_import.py",
+      "size_bytes": 6573,
+      "sha256": "f936fa7139f5cf71b3837394ee24ab78781b69ef0d0d13a0f1ab4f2af7b061cf"
+    },
+    {
+      "path": "tests/test_review.py",
+      "size_bytes": 8662,
+      "sha256": "708d91a31886378d90cc837c36f681894611d9b9ca94ab287ffc8f3ca9760438"
+    },
+    {
+      "path": "tests/test_review_batch.py",
+      "size_bytes": 3846,
+      "sha256": "3a8d257835a525fb6399f1026622174d5fb79804909a902c2f803d1f2261dbc6"
+    },
+    {
+      "path": "tests/test_split_audit.py",
+      "size_bytes": 5524,
+      "sha256": "aaf89ae61c6760f6f56803997ef1079297b9f84d67ac74031f7d03e9161aaf20"
+    },
+    {
+      "path": "tests/test_stage.py",
+      "size_bytes": 2660,
+      "sha256": "afbde135b58634ec31a609c9abfa02bfa1ab5ac03290bf45ce6c8d0b3318f22b"
+    },
+    {
+      "path": "tests/test_training.py",
+      "size_bytes": 11763,
+      "sha256": "7ca2e00a9368e83ce42f4472fb77a4ec4519db5bceac5eb96bf46874e161420f"
+    },
+    {
+      "path": "tests/test_tray_stage_review.py",
+      "size_bytes": 1228,
+      "sha256": "fa8752d7ecbf826c332730899df9021b6ec8e2ec990c8029540debd7440aec9c"
+    },
+    {
+      "path": "tests/test_web.py",
+      "size_bytes": 3144,
+      "sha256": "517b1356ff61c0d85516ae6facc699e68eeb9cd1c2f5a56bf1287fae89e2dc09"
+    },
+    {
+      "path": "tests/test_yolo_audit.py",
+      "size_bytes": 3877,
+      "sha256": "5c72422d0919f51df69af97cb1893eecd1be2bdd16d7610c014c4490f29ee1b5"
+    },
+    {
+      "path": "tests/test_yolo_prepare.py",
+      "size_bytes": 2681,
+      "sha256": "8f9e15df38ef188ab33e548bc8cd5e322e77b4e754ae0595bffbd1b87d698d3c"
+    }
+  ],
+  "export_only_redactions": {
+    "docs/DATA_SCHEMA.md": "File name examples or date fixtures replaced with synthetic values in export copy.",
+    "tests/test_data.py": "File name examples or date fixtures replaced with synthetic values in export copy.",
+    "tests/test_yolo_audit.py": "File name examples or date fixtures replaced with synthetic values in export copy.",
+    "tests/test_age.py": "File name examples or date fixtures replaced with synthetic values in export copy.",
+    "tests/test_age_model.py": "File name examples or date fixtures replaced with synthetic values in export copy."
+  },
+  "excluded": [
+    "Git history and config",
+    "original images, CVAT data and per-object reports",
+    "local paths and production date settings",
+    "weights, dependency installations and secrets"
+  ]
+}

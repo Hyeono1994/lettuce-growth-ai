@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lettuce-growth-ai"
+version = "0.16.0"
+description = "Local lettuce instance segmentation and growth analysis"
+requires-python = ">=3.11,<3.14"
+dependencies = ["numpy>=1.26,<3", "Pillow>=10.4,<13", "PyYAML>=6.0.2,<7"]
+
+[project.optional-dependencies]
+model = ["torch>=2.6,<3", "torchvision>=0.21,<1"]
+train = ["torch>=2.7,<3", "torchvision>=0.22,<1", "pycocotools>=2.0.11,<3"]
+report = ["matplotlib>=3.10,<4"]
+
+[project.scripts]
+lettuce-data = "lettuce_ai.data:main"
+lettuce-app = "lettuce_ai.web:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+lettuce_ai = ["static/*.html"]

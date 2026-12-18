@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self'">
+<title>앞쪽 트레이 생육단계 검수</title>
+<style>
+:root{font:16px/1.55 'Malgun Gothic',system-ui,sans-serif;color:#17392d;background:#edf3ed}
+*{box-sizing:border-box}body{margin:0}main{max-width:900px;margin:auto;padding:24px}
+h1{font-size:26px;margin:0 0 8px}p{margin:8px 0}article,details{padding:16px;margin-top:14px;background:#fff;border:1px solid #d5e2d6;border-radius:12px}
+.layout{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.photos img{display:block;width:100%;height:340px;object-fit:contain;background:#eff2ed;border-radius:8px}
+button{font:inherit;cursor:pointer;padding:9px 13px;border:1px solid #a7c1ab;color:#163c29;background:#fff;border-radius:7px}
+button:hover,button:focus-visible{background:#e4f2e6}button[aria-pressed="true"],#export{background:#235c40;color:#fff}button:disabled{opacity:.45;cursor:default}
+.choices{display:grid;gap:8px;margin:14px 0}.choices button{text-align:left}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px} #status{font-size:14px}summary{cursor:pointer}
+@media(max-width:680px){main{padding:14px}.layout{grid-template-columns:1fr}.photos img{height:255px}}
+</style>
+</head>
+<body><main>
+<h1>앞쪽 트레이 생육단계 검수</h1>
+<p>보라색으로 표시한 개체의 잎과 중앙부를 보고 판정해 주세요. 선택하면 검수 답변으로 저장됩니다.</p>
+<details><summary>판별 기준 보기</summary>
+<p><b>VG 생장기</b> 바깥잎이 풍성해도 중심이 열려 있고, 중앙 어린잎이 바깥으로 펼쳐집니다.</p>
+<p><b>HI 결구개시기</b> 속잎이 안으로 굽으면서 얕은 컵이나 작은 결구가 막 생깁니다. 바깥잎이 얼마나 벌어져 있는지와 개체 전체의 잎 풍성도를 함께 봅니다.</p>
+<p><b>HE 결구비대기</b> 중심 결구가 더 커지고 조밀해집니다. 바깥잎의 벌어짐과 전체 잎의 풍성도를 함께 보고 HI와 구분합니다.</p>
+<p>중앙부나 외엽이 가려 전체 형태를 확인하기 어려우면 판정을 유보합니다.</p>
+</details>
+<article class="layout">
+<section class="photos"><img id="view" alt="보라색으로 표시한 판정 대상">
+<div class="actions"><button id="context" type="button">전체 사진 보기</button></div></section>
+<section><b id="progress" aria-live="polite"></b>
+<div class="choices" id="choices">
+<button data-choice="VG" type="button">VG 생장기</button>
+<button data-choice="HI" type="button">HI 결구개시기</button>
+<button data-choice="HE" type="button">HE 결구비대기</button>
+<button data-choice="UNSURE" type="button">판정 유보 · 중심부 확인 어려움</button>
+<button data-choice="FRAGMENT" type="button">개체 판정 불가 · 잎 조각 또는 대상 오류</button>
+</div>
+<div class="actions"><button id="back" type="button">이전</button><button id="next" type="button">다음</button>
+<button id="export" type="button">검수 CSV 저장</button></div>
+<p id="status" aria-live="polite"></p>
+</section>
+</article>
+<script>
+const DATA = {{PAYLOAD}};
+const find = id => document.getElementById(id);
+const choices = [...document.querySelectorAll('[data-choice]')];
+const allowed = new Set(choices.map(button => button.dataset.choice));
+const saved = Object.create(null);
+const key = 'tray-stage:' + DATA.batch;
+let index = 0;
+let full = false;
+try {
+  const previous = JSON.parse(localStorage.getItem(key) || '{}');
+  for (const id of DATA.ids) {
+    if (allowed.has(previous[id])) saved[id] = previous[id];
+  }
+} catch {}
+const firstIncomplete = DATA.ids.findIndex(id => !saved[id]);
+if (firstIncomplete >= 0) index = firstIncomplete;
+function paint() {
+  const id = DATA.ids[index];
+  find('view').src = id + (full ? '-context.jpg' : '.jpg');
+  find('context').textContent = full ? '개체 확대 보기' : '전체 사진 보기';
+  find('progress').textContent = '개체 ' + (index+1) + '/' + DATA.ids.length + ' · 판정 ' + Object.keys(saved).length + '건';
+  find('back').disabled = index === 0;
+  find('next').disabled = index + 1 === DATA.ids.length;
+  find('export').disabled = Object.keys(saved).length !== DATA.ids.length;
+  for (const button of choices) {
+    button.setAttribute('aria-pressed', String(saved[id] === button.dataset.choice));
+  }
+}
+function move(delta) {
+  index += delta;
+  full = false;
+  paint();
+}
+for (const button of choices) button.onclick = () => {
+  saved[DATA.ids[index]] = button.dataset.choice;
+  try { localStorage.setItem(key, JSON.stringify(saved)); }
+  catch { find('status').textContent = '이 브라우저에서 임시 저장할 수 없습니다. 완료 후 CSV를 저장하세요.'; }
+  paint();
+};
+find('context').onclick = () => { full = !full; paint(); };
+find('back').onclick = () => move(-1);
+find('next').onclick = () => move(1);
+find('export').onclick = () => {
+  const csv = '\ufeffbatch,id,human_stage\r\n' +
+    DATA.ids.map(id => [DATA.batch, id, saved[id]].join(',')).join('\r\n') + '\r\n';
+  const url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'tray-stage-review-' + DATA.batch + '.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  find('status').textContent = 'CSV를 내보냈습니다.';
+};
+paint();
+</script>
+</main></body></html>

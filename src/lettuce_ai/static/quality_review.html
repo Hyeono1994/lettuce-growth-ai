@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>양상추 · 일차 오차 및 마스크 품질 점검</title>
+<style>
+:root{font:15px/1.6 'Malgun Gothic',sans-serif;color:#173c2e;background:#f3f6f0}*{box-sizing:border-box}body{margin:0}header{background:#173c2e;color:white;padding:24px max(3vw,18px)}h1{margin:0;font-size:26px}header p{margin:8px 0 0;max-width:1100px}main{max-width:1450px;margin:auto;padding:22px}.notice{background:#fff5df;border-left:4px solid #c4953c;padding:14px;margin-bottom:20px}.toolbar{position:sticky;top:0;background:#f3f6f0;z-index:2;padding:12px 0;display:flex;gap:14px;align-items:center;flex-wrap:wrap}button,select{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid #b7cab6}button{background:#276447;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}article{background:white;border:1px solid #d5e1d1;border-radius:10px;padding:18px;margin:16px 0}article.confirmed{border-left:6px solid #3a805a}h2{font-size:19px;margin:0}.meta{color:#546d5b;font-size:13px;margin:5px 0 10px}.images{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}figure{margin:0;background:#f7f8f4;border-radius:6px;padding:6px}img{display:block;width:100%;height:300px;object-fit:contain}figcaption{text-align:center;font-size:13px}.form{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:14px}textarea{font:inherit;width:100%;height:56px;border:1px solid #bdcdb8;border-radius:5px;padding:6px;margin-top:10px}.state{font-weight:bold}.muted{color:#687b69;font-size:13px}#status{font-weight:bold}@media(max-width:850px){.images{grid-template-columns:1fr}img{height:260px}.toolbar{position:static}}
+</style>
+<header><h1>일차 오차 · 마스크 품질 점검</h1><p>모델을 바꾸지 않고 만든 사후 진단 자료입니다. 전체 사진의 빨간 상자는 검토 대상입니다. 원본 crop과 모델에 넣었던 배경 제거 crop을 비교해 주세요.</p></header>
+<main><div class="notice">자동 신호는 검수 후보를 찾는 기준이며 결함 정답이 아닙니다. 오차가 큰 개체도 마스크는 정상일 수 있고, 오차가 작은 개체도 마스크가 잘못됐을 수 있습니다. <b>권장 시작: 자동 신호 사례 12개.</b> 오차가 큰·작은 대조 사례는 추가 확인용입니다. 현재 판정은 모두 미검수에서 시작하며 기존 생육단계 105건을 변경하지 않습니다.</div>
+<div class="toolbar"><span id="status"></span><label>사례 유형 <select id="role"><option value="all">전체</option><option value="geometry_signal">자동 신호 사례</option><option value="high_error">오차 큰 사례</option><option value="same_DAT_camera_low_error_control">오차 작은 대조</option></select></label><label>일차 구간 <select id="band"><option value="all">전체</option><option value="11_14">11~14일차</option><option value="15_28">15~28일차</option><option value="29_42">29~42일차</option><option value="43_46">43~46일차</option></select></label><label><input type="checkbox" id="pending"> 미확정만</label><button id="export">품질 판정 CSV 내보내기</button></div>
+<p class="muted">판정은 이 브라우저에 임시 보관됩니다. 다른 PC·브라우저와 자동 동기화되지 않습니다. CSV를 내보내 보존하세요. 모델 학습·마스크 삭제·정답 변경은 자동 실행하지 않습니다.</p><div id="cards"></div></main>
+<script>
+const DATA=__REVIEW_DATA__;
+const choices=[['','판정을 선택하세요'],['usable_whole_plant','개체 전체 마스크로 보임'],['partial_fragment','잎·일부분 조각으로 보임'],['occluded_or_border','가림·경계 잘림이 의심됨'],['image_quality','흐림·조명 등 사진 품질 문제'],['unsure','판정 유보']];
+const allowed=new Set(choices.map(x=>x[0]));
+const flagNames={small_relative_mask:'작은 상대 면적',low_bbox_fill:'낮은 마스크 채움비',elongated_bbox:'길쭉한 bbox',large_relative_mask:'큰 상대 면적',image_border_contact:'사진 경계 접촉'};
+const roleNames={high_error:'오차 큰 사례',geometry_signal:'자동 신호 사례',same_DAT_camera_low_error_control:'같은 일차·카메라의 오차 작은 대조',additional_error_example:'추가 오류 사례'};
+const key='lettuce_mask_quality_'+DATA.batch_sha256;
+let states={};
+try{const saved=JSON.parse(localStorage.getItem(key)||'{}');for(const r of DATA.records){const s=saved[r.review_id];if(s&&allowed.has(s.verdict)){states[r.review_id]={verdict:s.verdict,notes:String(s.notes||''),confirmed:s.confirmed===true&&Boolean(s.verdict)};}}}catch{}
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
+function state(r){return states[r.review_id]||(states[r.review_id]={verdict:'',notes:'',confirmed:false});}
+function save(){try{localStorage.setItem(key,JSON.stringify(states));}catch{$('status').textContent='브라우저 임시 저장 실패 · CSV로 보존해 주세요.';}}
+function band(day){return day<15?'11_14':day<=28?'15_28':day<=42?'29_42':'43_46';}
+function count(){const n=DATA.records.filter(r=>state(r).confirmed).length;$('status').textContent='확정 '+n+' / '+DATA.records.length;}
+function render(){
+ $('cards').replaceChildren();
+ for(const r of DATA.records){
+  const s=state(r);if($('band').value!=='all'&&band(r.truth)!==$('band').value)continue;if($('role').value!=='all'&&r.selection_role!==$('role').value)continue;if($('pending').checked&&s.confirmed)continue;
+  const card=el('article',undefined,s.confirmed?'confirmed':'');
+  card.append(el('h2',r.review_id+' · '+roleNames[r.selection_role]));
+  card.append(el('p',r.image_id+' / polygon '+r.annotation_id+' / '+r.camera_id,'meta'));
+  card.append(el('p','정답 '+r.truth+'일차 · 추정 '+r.predicted.toFixed(1)+'일차 · 오차 '+(r.error_days>=0?'+':'')+r.error_days.toFixed(1)+'일. 마스크 면적비 '+(100*r.mask_fraction).toFixed(2)+'% · bbox 채움비 '+r.bbox_fill.toFixed(2),'meta'));
+  card.append(el('p','자동 신호: '+(r.flags.map(f=>flagNames[f]||f).join(' / ')||'해당 없음'),'meta'));
+  const imgs=el('div',undefined,'images');
+  for(const [label,caption] of [['context','전체 사진 · 빨간 상자가 대상'],['raw','원본 crop'],['mask','모델에 사용한 배경 제거 crop']]){const f=el('figure'),im=el('img');im.src='assets/'+r.review_id+'_'+label+'.jpg';im.loading='lazy';im.alt=caption;f.append(im,el('figcaption',caption));imgs.append(f);}
+  card.append(imgs);const form=el('div',undefined,'form'),select=el('select');select.setAttribute('aria-label',r.review_id+' 품질 판정');
+  for(const [value,label] of choices){const opt=el('option',label);opt.value=value;select.append(opt);}select.value=s.verdict;
+  const confirm=el('button',s.confirmed?'확정됨':'이 판단 확정');confirm.disabled=!s.verdict;
+  const status=el('span',s.confirmed?'사람 확인 완료':'미확정','state');
+  const note=el('textarea');note.placeholder='관찰 근거·추가 의견(선택)';note.value=s.notes;note.setAttribute('aria-label',r.review_id+' 메모');
+  function dirty(){s.confirmed=false;card.classList.remove('confirmed');confirm.textContent='이 판단 확정';confirm.disabled=!s.verdict;status.textContent='미확정';save();count();}
+  select.onchange=()=>{s.verdict=select.value;dirty();};note.oninput=()=>{s.notes=note.value;dirty();};
+  confirm.onclick=()=>{if(!s.verdict)return;s.confirmed=true;save();card.classList.add('confirmed');confirm.textContent='확정됨';status.textContent='사람 확인 완료';count();if($('pending').checked)render();};
+  form.append(select,confirm,status);card.append(form,note);$('cards').append(card);
+ }count();
+}
+$('role').onchange=render;$('band').onchange=render;$('pending').onchange=render;
+$('export').onclick=()=>{
+ const fields=['review_id','batch_sha256','season_id','image_id','annotation_id','image_sha256','truth_DAT_day1','predicted_DAT','quality_verdict','human_confirmed','notes'];
+ const quote=(v,untrusted=false)=>{let s=String(v??'');if(untrusted&&/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';};
+ const rows=DATA.records.map(r=>{const s=state(r);return [r.review_id,DATA.batch_sha256,r.season_id,r.image_id,r.annotation_id,r.image_sha256,r.truth,r.predicted,s.verdict,s.confirmed?'true':'false',s.notes].map((v,i)=>quote(v,i===10)).join(',');});
+ const blob=new Blob(['\ufeff'+fields.join(',')+'\r\n'+rows.join('\r\n')+'\r\n'],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download='lettuce-mask-quality-'+DATA.batch_sha256.slice(0,8)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};render();
+</script></html>

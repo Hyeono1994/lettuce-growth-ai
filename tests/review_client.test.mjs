@@ -1,0 +1,34 @@
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html=fs.readFileSync(process.argv[2],'utf8');
+const code=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+const elements=new Map(),saved=new Map();let exportedBlob;
+const element=key=>{if(!elements.has(key))elements.set(key,{value:key==='filter'?'all':'',hidden:false,textContent:'',className:''});return elements.get(key);};
+const document={getElementById:element,querySelector:element,createElement:()=>({click(){}})};
+const sandbox={document,Blob,localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)},
+URL:{createObjectURL:b=>{exportedBlob=b;return 'blob:test'},revokeObjectURL(){}},setTimeout(){},alert:m=>{throw Error(m)}};
+vm.createContext(sandbox);vm.runInContext(code,sandbox);
+const rows=()=>JSON.parse(vm.runInContext('JSON.stringify(csvRows())',sandbox));
+const stage=id=>element(`[data-stage="${id}"]`);
+const confirm=id=>element(`[data-confirm="${id}"]`).onclick();
+const hint=id=>element(`[data-hint="${id}"]`).onclick();
+const note=id=>element(`[data-note="${id}"]`);
+assert.equal(stage('review_001').value,'VG');
+assert.equal(stage('review_002').value,'');
+assert.ok(rows().every(r=>r.human_confirmed==='false'&&r.observed_stage===''));
+confirm('review_001');assert.equal(rows()[0].observed_stage,'VG');
+note('review_001').oninput({target:{value:'메모 "수정"'}});
+assert.equal(rows()[0].human_confirmed,'false');assert.equal(rows()[0].observed_stage,'');
+stage('review_002').onchange({target:{value:'HE'}});
+assert.equal(rows()[1].first_human_stage,'HE');assert.equal(rows()[1].blind_first_choice_recorded,'true');
+hint('review_002');assert.equal(stage('review_002').value,'HE');confirm('review_002');
+assert.equal(rows()[1].observed_stage,'HE');assert.equal(rows()[1].ai_seen_before_first_choice,'false');
+stage('review_002').onchange({target:{value:'HI'}});
+assert.equal(rows()[1].observed_stage,'');assert.equal(rows()[1].first_human_stage,'HE');
+element('save').onclick();
+const bytes=Buffer.from(await exportedBlob.arrayBuffer());assert.deepEqual([...bytes.subarray(0,3)],[239,187,191]);
+const csv=bytes.subarray(3).toString('utf8');assert.equal(csv.split('\r\n').length,3);
+assert.ok(csv.includes('"메모 ""수정"""'));
+console.log('AI draft, explicit confirmation, edit invalidation, blind-first record, UTF-8 CSV passed.');
