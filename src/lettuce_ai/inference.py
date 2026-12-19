@@ -132,10 +132,15 @@ class Analyzer:
                     raise ValueError('stage encoder and mask model source mismatch')
             self.task = 'instance_segmentation_with_crop_stage'
         if age_weights:
-            from .age_model import AgePredictor
             if not binary or not research:
                 raise ValueError('crop age model requires the research binary mask model')
-            self.age_predictor = AgePredictor(age_weights,device,allow_research=True)
+            age_card = json.loads(Path(age_weights).with_suffix('.model-card.json').read_text(encoding='utf-8'))
+            if age_card.get('architecture') == 'yolo_automask_photo_dat':
+                from .dat_yolo import YoloDatPredictor
+                self.age_predictor = YoloDatPredictor(age_weights, device, allow_research=True)
+            else:
+                from .age_model import AgePredictor
+                self.age_predictor = AgePredictor(age_weights, device, allow_research=True)
             if self.age_predictor.binary_source_sha256 != digest(weights):
                 raise ValueError('age encoder and mask model source mismatch')
         if age_evaluation:
