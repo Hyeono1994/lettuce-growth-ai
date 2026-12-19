@@ -147,10 +147,15 @@ def probabilities(features, head):
 
 
 class DinoStagePredictor:
-    def __init__(self, weights, backbone_dir, device='cpu', allow_research=False):
+    def __init__(self, weights, backbone_dir=None, device='cpu', allow_research=False):
         import torch
         weights = Path(weights)
         card = json.loads(weights.with_suffix('.model-card.json').read_text(encoding='utf-8'))
+        if backbone_dir is None:
+            backbone_dir = card.get('backbone_dir')
+        if not backbone_dir:
+            raise ValueError('DINOv2 backbone directory required via --stage-backbone or model card')
+        torch_device = f'cuda:{str(device).strip()}' if str(device).strip().isdigit() else device
         self.mode = card.get('feature_mode')
         if (not allow_research or card.get('architecture') != 'frozen_dinov2_vits14_linear_stage'
                 or card.get('experiment_kind') != 'post_test_stage_development'
@@ -164,8 +169,9 @@ class DinoStagePredictor:
             raise ValueError('head and backbone identity mismatch')
         self.head = torch.load(weights, map_location='cpu', weights_only=True)
         probabilities(np.zeros((1, MODES[self.mode])), self.head)
-        self.model, _ = load_backbone(backbone_dir, device)
-        self.device, self.version = device, card['model_version']
+        self.model, _ = load_backbone(backbone_dir, torch_device)
+        self.device, self.version = torch_device, card['model_version']
+        self.seg_weights_sha256 = card.get('seg_weights_sha256')
 
     def predict(self, image, masks, boxes):
         if len(masks) != len(boxes):

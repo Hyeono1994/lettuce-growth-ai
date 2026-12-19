@@ -120,10 +120,13 @@ class Analyzer:
         if stage_weights:
             if not binary or not research:
                 raise ValueError('crop stage model requires the research binary mask model')
-            if stage_backbone:
+            stage_card = json.loads(Path(stage_weights).with_suffix('.model-card.json').read_text(encoding='utf-8'))
+            if stage_backbone or stage_card.get('architecture') == 'frozen_dinov2_vits14_linear_stage':
                 from .dino_stage import DinoStagePredictor
 
                 self.stage_predictor = DinoStagePredictor(stage_weights, stage_backbone, device, allow_research=True)
+                if self.stage_predictor.seg_weights_sha256 and self.stage_predictor.seg_weights_sha256 != digest(weights):
+                    raise ValueError('stage classifier and segmentation model source mismatch')
             else:
                 from .stage import StagePredictor
 
